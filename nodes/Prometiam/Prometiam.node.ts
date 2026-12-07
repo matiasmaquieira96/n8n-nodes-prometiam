@@ -16,7 +16,7 @@ export class Prometiam implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Search European companies, screen names against sanctions lists, check corporate insolvency notices, and validate VAT numbers and LEIs',
+			'One company data and risk API for 50+ countries: registry records, financial statements, insolvency notices, sanctions screening and change alerts',
 		defaults: {
 			name: 'Prometiam',
 		},

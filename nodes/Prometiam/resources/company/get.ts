@@ -44,7 +44,7 @@ export const companyGetDescription: INodeProperties[] = [
 						name: 'Insolvency Notices',
 						value: 'insolvency',
 						description:
-							'Corporate insolvency notices only, in sixteen markets (FR, DE, GB, AT, CH, NO, FI, US, NL, DK, HR, SE, ES, LV, EE, SG)',
+							'Corporate insolvency notices only, in sixteen markets (FR, DE, GB, AT, CH, NO, FI, US, NL, DK, HR, SE, ES, LV, EE, SG; US: notices up to 1 December 2026, not updated since)',
 					},
 					{ name: 'LEI Record', value: 'lei' },
 					{ name: 'Public Procurement Awards', value: 'procurement' },

@@ -19,7 +19,7 @@ export const insolvencyDescription: INodeProperties[] = [
 				value: 'search',
 				action: 'Search insolvency notices',
 				description:
-					'Search corporate insolvency notices (corporate only; sixteen markets: FR, DE, GB, AT, CH, NO, FI, US, NL, DK, HR, SE, ES, LV, EE, SG)',
+					'Search corporate insolvency notices (corporate only; sixteen markets: FR, DE, GB, AT, CH, NO, FI, US, NL, DK, HR, SE, ES, LV, EE, SG; US: notices up to 1 December 2026, not updated since)',
 				routing: {
 					request: { method: 'GET', url: '/insolvency/search' },
 					output: dataAsItems,

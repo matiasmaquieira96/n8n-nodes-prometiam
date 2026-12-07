@@ -48,7 +48,7 @@ The report is a reading aid, not a credit score or a rating. An empty insolvency
 3. Open **${INPUT}** and set \`country\` (ISO code) and \`company_number\`.
 4. Run the workflow. One check costs up to 4 credits: search 1, VAT 1, insolvency 2.
 
-Limits: the VAT check covers EU numbers only. Insolvency notices are corporate only and cover sixteen markets (${INSOLVENCY_MARKETS.join(', ')}); for any other country the report says they were not checked.
+Limits: the VAT check covers EU numbers only. Insolvency notices are corporate only and cover sixteen markets (${INSOLVENCY_MARKETS.join(', ')}; US: notices up to 1 December 2026, not updated since); for any other country the report says they were not checked.
 
 ### Customization
 Replace the manual trigger with a form, a webhook or a new row in your supplier sheet, and send the report to Slack, e-mail or your ERP. Add the node's Sanctions Screening operation if you need it.`

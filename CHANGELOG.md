@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.11
+
+- The node and package description is the one product description Prometiam uses everywhere (7 Dec 2026): "One company data and risk API for 50+ countries: registry records, financial statements, insolvency notices, sanctions screening and change alerts."
+- Company: the Country options add Gibraltar (LEI-registered entities, not the Gibraltar company register), Hong Kong (live local companies of the Companies Registry; no officers, register-change events or monitoring) and the 110 countries of the shared LEI layer (LEI-registered entities only, served by the API since 1 December 2026), so the list now matches every country the API accepts; the README gives their limits.
+- Insolvency: US notices run up to 1 December 2026 and have not been updated since; Search, the Company resource's Insolvency Notices option, the supplier-check template and the README say so.
+- README: Taiwan is as at 2 December 2026 and Israel as at 2 November 2026, each with updates paused.
+
 ## 0.1.10
 
 - Sanctions screening is out of beta (27 Nov 2026): the package description, the Sanctions resource, the supplier-check template and the README no longer call it beta.
