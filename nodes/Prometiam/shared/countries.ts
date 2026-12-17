@@ -232,3 +232,10 @@ export const CANONICAL_STATUSES: INodePropertyOptions[] = [
 	{ name: 'Suspended', value: 'suspended' },
 	{ name: 'Withheld', value: 'withheld' },
 ];
+
+/**
+ * The countries a company can be monitored in (POST /monitor): every country the API serves except the ones that
+ * have no monitoring. The API's own description of the request names the list; France is monitored too.
+ */
+const NOT_MONITORED = ['BG', 'CL', 'DO', 'GE', 'GT', 'HK', 'HN', 'KR', 'NC', 'NZ', 'PE', 'PY', 'TZ', 'UY', 'ZM']
+export const MONITOR_COUNTRIES: INodePropertyOptions[] = REGISTRY_COUNTRIES.filter((c) => !NOT_MONITORED.includes(String(c.value)))

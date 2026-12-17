@@ -9,7 +9,9 @@ import {
 const EXPECTED = {
   company: ['autocomplete', 'get', 'lookup', 'search'],
   coverage: ['get'],
+  events: ['search', 'timeline'],
   insolvency: ['search'],
+  monitoring: ['create', 'delete', 'get', 'list'],
   sanctions: ['screen'],
   validation: ['lei', 'vat'],
 }
@@ -138,7 +140,7 @@ test('every operation calls a method and path that exist in the API description'
 })
 
 test('URL parameters are node parameters that exist, are required, and name the spec\'s path parameter', { skip: SPEC_SKIP }, () => {
-  const expectedPathParam = { companyId: 'id', vatNumber: 'vatNumber', lei: 'lei' }
+  const expectedPathParam = { companyId: 'id', vatNumber: 'vatNumber', lei: 'lei', monitorId: 'id' }
   for (const { resource, value } of operationOptions()) {
     const { params, template, method } = requestParts(resource, value)
     const specPath = findSpecPath(template)
@@ -168,7 +170,7 @@ test('every query parameter, body field and header the node sends exists on that
     if (body.size) {
       const schema = spec.paths[specPath][method.toLowerCase()].requestBody.content['application/json'].schema
       const top = specProperties(schema)
-      const itemProps = specProperties(schema.properties.items.items)
+      const itemProps = specProperties(schema.properties.items?.items)
       for (const b of body) {
         const m = /^(\w+)(?:\[\{\{\$index\}\}\]\.(\w+))?$/.exec(b.replace(/^=/, ''))
         assert.ok(m, `${resource}.${value}: unexpected body property ${b}`)
@@ -223,11 +225,15 @@ test('limits and defaults match the API description', { skip: SPEC_SKIP }, () =>
   const limit = specRef('#/components/parameters/Limit').schema
   const threshold = spec.paths['/sanctions/screen'].get.parameters.find((p) => p.name === 'threshold').schema
   let seen = 0
-  for (const { prop, path } of walkProperties()) {
+  for (const { prop, path, resource, operations } of walkProperties()) {
     if (prop.routing?.send?.property === 'limit') {
       seen++
-      assert.equal(prop.typeOptions.minValue, limit.minimum, path)
-      assert.equal(prop.typeOptions.maxValue, limit.maximum, path)
+      // each limit is checked against the limit parameter of its own operation (the timeline allows 200)
+      const { template, method } = requestParts(resource, operations[0])
+      const own = specParameters(method.toLowerCase(), findSpecPath(template)).find((p) => p.name === 'limit')
+      const schema = own?.schema ?? limit
+      assert.equal(prop.typeOptions.minValue, schema.minimum, path)
+      assert.equal(prop.typeOptions.maxValue, schema.maximum, path)
     }
     if (prop.routing?.send?.property === 'threshold') {
       assert.equal(prop.typeOptions.minValue, threshold.minimum)
@@ -235,7 +241,7 @@ test('limits and defaults match the API description', { skip: SPEC_SKIP }, () =>
       assert.equal(prop.default, threshold.default)
     }
   }
-  assert.equal(seen, 4, 'company search, autocomplete, insolvency search and the sanctions option')
+  assert.equal(seen, 6, 'company search, autocomplete, insolvency search, the sanctions option, events search and timeline')
 })
 
 test('Options carries n8n\'s batching and timeout, so one input item per request can be spaced out', () => {
@@ -253,7 +259,7 @@ test('Options carries n8n\'s batching and timeout, so one input item per request
 
 test('paging: Return All follows the cursor with the largest page the API gives', () => {
   const pagers = [...walkProperties()].filter(({ prop }) => prop.name === 'returnAll')
-  assert.equal(pagers.length, 2)
+  assert.equal(pagers.length, 3)
   for (const { prop } of pagers) {
     const p = prop.routing.operations.pagination
     assert.equal(p.type, 'generic')
@@ -272,4 +278,54 @@ test('results come back as one item per record, except the sanctions screen whic
   const split = [...walkProperties()].find(({ prop }) => prop.name === 'splitMatches').prop
   assert.equal(split.default, false)
   assert.equal(split.routing.output.postReceive[0].enabled, '={{ $value }}')
+})
+
+// ── monitoring and events ───────────────────────────────────────────────────────────────────────
+
+const byName = (n, resource) => [...walkProperties()].find(({ prop, resource: r }) => prop.name === n && (!resource || r === resource)).prop
+
+test('Monitoring Create: the countries are the API\'s monitoring list (the spec enum plus France, which is monitored)', { skip: SPEC_SKIP }, () => {
+  const specEnum = spec.paths['/monitor'].post.requestBody.content['application/json'].schema.properties.country.enum
+  const values = byName('monitorCountry').options.map((o) => o.value).sort()
+  assert.deepEqual(specEnum.filter((v) => !values.includes(v)), [], 'the spec enum is a subset of the node list')
+  assert.ok(values.filter((v) => !specEnum.includes(v)).every((v) => v === 'FR'), 'only France may be missing from the spec enum')
+  for (const cc of ['BG', 'CL', 'DO', 'GE', 'GT', 'HK', 'HN', 'KR', 'NC', 'NZ', 'PE', 'PY', 'TZ', 'UY', 'ZM']) assert.ok(!values.includes(cc), `${cc} is not monitorable`)
+})
+
+test('Monitoring Create: https webhook, credits, plan limits, the one-time secret and the alert types are said', () => {
+  const create = operationOptions().find((o) => o.resource === 'monitoring' && o.value === 'create').option
+  assert.match(create.description, /No credits/)
+  assert.match(create.description, /Starter 25, Professional 250, Scale 2,500/)
+  const opts = byName('options', 'monitoring')
+  assert.match(opts.description, /shown once/)
+  assert.match(opts.description, /X-Prometiam-Signature/)
+  assert.match(opts.description, /first_seen_closed/)
+  for (const w of ['status change', 'dissolution', 'sanctions match', 'corporate events']) assert.match(opts.description, new RegExp(w))
+  const hook = opts.options.find((o) => o.name === 'webhookUrl')
+  assert.match(hook.placeholder, /^https:\/\//)
+  assert.match(hook.description, /https:\/\//)
+  assert.equal(byName('monitorCompanyId').type, 'number')
+  assert.equal(byName('monitorId').type, 'number')
+})
+
+test('Events Search: Limit defaults to 50 like the other searches (the n8n lint rule), is always sent, and stays inside the spec\'s 1 to 100', { skip: SPEC_SKIP }, () => {
+  const lim = byName('limit', 'events')
+  assert.equal(lim.default, 50)
+  assert.equal(lim.routing.send.property, 'limit')
+  const sp = spec.components.parameters.Limit.schema
+  assert.ok(lim.default >= sp.minimum && lim.default <= sp.maximum)
+  assert.deepEqual([lim.typeOptions.minValue, lim.typeOptions.maxValue], [sp.minimum, sp.maximum])
+  const tl = spec.paths['/company-events/timeline'].get.parameters.find((x) => x.name === 'limit')
+  assert.equal(byName('timelineLimit').default, tl.schema.default)
+})
+
+test('Events: 2 credits and the scope limits sit with the operations and the country', () => {
+  for (const op of ['search', 'timeline']) assert.match(operationOptions().find((o) => o.resource === 'events' && o.value === op).option.description, /2 credits/)
+  assert.match(operationOptions().find((o) => o.resource === 'events' && o.value === 'search').option.description, /31 days/)
+  for (const n of ['eventsCountry', 'timelineCountry']) {
+    const d = byName(n).description
+    assert.match(d, /gazette/)
+    assert.match(d, /14 October 2026/)
+    assert.match(d, /register changes/)
+  }
 })

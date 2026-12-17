@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.12
+
+- New resource **Monitoring** (Create, List, Get, Delete): subscribe a company to monitoring (status change, dissolution, sanctions match, corporate events) with an optional https webhook; the webhook secret is shown once. No credits; monitored companies per account follow the plan (Starter 25, Professional 250, Scale 2,500, free trial 3). The Country list is every monitored country, France included.
+- New resource **Event** (Search, Timeline): corporate events of one company or a country's event feed, 2 credits a call; the scope limits of the events travel with the Country field.
+- Event, then Search: Limit defaults to 50 as in the other searches (the API's own default is 20; the node always sends the Limit it shows), and a call costs 2 credits whatever the page size.
+- Still no trigger node: the node creates and reads monitors but does not receive webhooks.
+
 ## 0.1.11
 
 - The node and package description is the one product description Prometiam uses everywhere (7 Dec 2026): "One company data and risk API for 50+ countries: registry records, financial statements, insolvency notices, sanctions screening and change alerts."

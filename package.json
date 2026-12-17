@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-prometiam",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "n8n community node for Prometiam. One company data and risk API for 50+ countries: registry records, financial statements, insolvency notices, sanctions screening and change alerts.",
   "license": "MIT",
   "publishConfig": {

@@ -1,7 +1,9 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { companyDescription } from './resources/company';
 import { coverageDescription } from './resources/coverage';
+import { eventsDescription } from './resources/events';
 import { insolvencyDescription } from './resources/insolvency';
+import { monitoringDescription } from './resources/monitoring';
 import { sanctionsDescription } from './resources/sanctions';
 import { validationDescription } from './resources/validation';
 import { BASE_URL } from './shared/constants';
@@ -45,7 +47,9 @@ export class Prometiam implements INodeType {
 				options: [
 					{ name: 'Company', value: 'company' },
 					{ name: 'Coverage', value: 'coverage' },
+					{ name: 'Event', value: 'events' },
 					{ name: 'Insolvency', value: 'insolvency' },
+					{ name: 'Monitoring', value: 'monitoring' },
 					{ name: 'Sanctions Screening', value: 'sanctions' },
 					{ name: 'Validation', value: 'validation' },
 				],
@@ -54,6 +58,8 @@ export class Prometiam implements INodeType {
 			...companyDescription,
 			...sanctionsDescription,
 			...insolvencyDescription,
+			...monitoringDescription,
+			...eventsDescription,
 			...validationDescription,
 			...coverageDescription,
 			requestOptions,

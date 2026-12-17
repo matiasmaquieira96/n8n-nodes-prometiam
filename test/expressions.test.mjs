@@ -27,6 +27,9 @@ const CASES = {
     [{ parameters: { companyId: '1234' } }, '/companies/1234'],
     [{ parameters: { companyId: '12 3/4' } }, '/companies/12%203%2F4'],
   ],
+  '=/monitor/{{ encodeURIComponent($parameter.monitorId) }}': [
+    [{ parameters: { monitorId: 42 } }, '/monitor/42'],
+  ],
   '=/vat/{{ encodeURIComponent($parameter.vatNumber) }}': [
     [{ parameters: { vatNumber: 'DE 811.569.869' } }, '/vat/DE%20811.569.869'],
     [{ parameters: { vatNumber: 'IE6388047V' } }, '/vat/IE6388047V'],
